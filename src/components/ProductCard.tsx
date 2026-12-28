@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Product } from '@/types';
@@ -12,9 +12,10 @@ interface ProductCardProps {
 
 export default function ProductCard({ product }: ProductCardProps) {
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [touchStart, setTouchStart] = useState(0);
-  const [touchEnd, setTouchEnd] = useState(0);
-  const images = [product.images.front, product.images.side, product.images.back, product.images.sideView];
+  const pointerStart = useRef<{ pointerId: number; x: number } | null>(null);
+  const images = product.gallery?.length
+    ? product.gallery
+    : [product.images.front, product.images.side, product.images.back, product.images.sideView];
 
   const minSwipeDistance = 50;
 
@@ -26,42 +27,41 @@ export default function ProductCard({ product }: ProductCardProps) {
     setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
   };
 
-  const handleTouchStart = (e: React.TouchEvent) => {
-    setTouchEnd(0);
-    setTouchStart(e.targetTouches[0].clientX);
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.target instanceof Element && e.target.closest('button')) return;
+    pointerStart.current = { pointerId: e.pointerId, x: e.clientX };
+    e.currentTarget.setPointerCapture(e.pointerId);
   };
 
-  const handleTouchMove = (e: React.TouchEvent) => {
-    setTouchEnd(e.targetTouches[0].clientX);
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const start = pointerStart.current;
+    pointerStart.current = null;
+    if (!start || start.pointerId !== e.pointerId) return;
+
+    const distance = start.x - e.clientX;
+    if (distance > minSwipeDistance) nextImage();
+    else if (distance < -minSwipeDistance) prevImage();
   };
 
-  const handleTouchEnd = () => {
-    if (!touchStart || !touchEnd) return;
-
-    const distance = touchStart - touchEnd;
-    const isLeftSwipe = distance > minSwipeDistance;
-    const isRightSwipe = distance < -minSwipeDistance;
-
-    if (isLeftSwipe) {
-      nextImage();
-    } else if (isRightSwipe) {
-      prevImage();
-    }
+  const handlePointerCancel = () => {
+    pointerStart.current = null;
   };
 
   return (
-    <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl overflow-hidden shadow-2xl hover:shadow-3xl transition-all duration-300 hover:scale-[1.02] sm:hover:scale-105 hover:bg-white/10">
+    <div className="flex h-full flex-col bg-white/5 backdrop-blur-md border border-white/10 rounded-xl overflow-hidden shadow-2xl hover:shadow-3xl transition-all duration-300 hover:scale-[1.02] sm:hover:scale-105 hover:bg-white/10">
       {/* Image Container with Glass Circles */}
       <div
-        className="relative h-64 sm:h-80 md:h-96 group"
-        onTouchStart={handleTouchStart}
-        onTouchMove={handleTouchMove}
-        onTouchEnd={handleTouchEnd}
+        className="relative h-64 sm:h-80 md:h-96 group bg-black cursor-grab active:cursor-grabbing"
+        style={{ touchAction: 'pan-y' }}
+        onPointerDown={handlePointerDown}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={handlePointerCancel}
       >
         <Image
           src={images[currentImageIndex]}
           alt={`${product.name} view`}
           fill
+          draggable={false}
           className="object-contain transition-all duration-500 ease-in-out"
         />
 
@@ -86,7 +86,7 @@ export default function ProductCard({ product }: ProductCardProps) {
       </div>
 
       {/* Content with Glass Effect */}
-      <div className="p-4 sm:p-6 bg-gradient-to-b from-white/5 to-white/0">
+      <div className="flex flex-1 flex-col p-4 sm:p-6 bg-gradient-to-b from-white/5 to-white/0">
         <h3 className="text-base sm:text-lg font-bold text-white mb-1.5 sm:mb-2">{product.name}</h3>
         <p className="text-gray-300 text-xs sm:text-sm mb-2.5 sm:mb-3 line-clamp-2 leading-relaxed">{product.description}</p>
 
@@ -104,11 +104,13 @@ export default function ProductCard({ product }: ProductCardProps) {
           </div>
         )}
 
-        <div className="flex justify-between items-center">
-          {product.price && (
+        <div className="mt-auto flex justify-between items-center pt-2">
+          {product.price ? (
             <span className="text-yellow-400 font-bold text-base sm:text-lg">
-              {formatPriceInFarsi(product.price)}
+              {formatPriceInFarsi(product.price)} تومان
             </span>
+          ) : (
+            <span className="text-gray-400 text-sm">قیمت اعلام نشده</span>
           )}
           <Link
             href={`/products/${product.id}`}

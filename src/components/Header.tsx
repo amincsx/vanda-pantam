@@ -23,12 +23,6 @@ export default function Header() {
             >
               درباره ما
             </Link>
-            <Link
-              href="/contact"
-              className="text-gray-700 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors"
-            >
-              تماس با ما
-            </Link>
           </nav>
         </div>
       </div>

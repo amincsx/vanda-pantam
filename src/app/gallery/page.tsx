@@ -3,11 +3,11 @@ import WorkshopGallery from "../../components/WorkshopGallery";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "گالری کارگاه واندا هندپن | ساخت سازهای دست‌ساز",
-  description: "تصاویر کارگاه واندا هندپن و مراحل ساخت، کوک و پرداخت سازهای دست‌ساز.",
+  title: "گالری کارگاه وندا هندپن | ساخت سازهای دست‌ساز",
+  description: "تصاویر کارگاه وندا هندپن و مراحل ساخت، کوک و پرداخت سازهای دست‌ساز.",
   alternates: { canonical: "/gallery" },
   openGraph: {
-    title: "گالری کارگاه واندا هندپن",
+    title: "گالری کارگاه وندا هندپن",
     description: "تصاویر پشت صحنه کارگاه و فرایند ساخت هندپن.",
     url: "/gallery",
   },
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default function Gallery() {
   return (
-    <div className="min-h-screen relative bg-black">
+    <div className="min-h-screen relative bg-[#080808]">
       {/* Simple Home Link */}
       <div className="absolute top-4 right-4 sm:right-8 md:right-25 z-50">
         <Link

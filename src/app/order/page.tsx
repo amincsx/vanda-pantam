@@ -4,19 +4,19 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'خرید هندپن دست‌ساز | محصولات واندا',
-  description: 'مشاهده و مقایسه هندپن‌های دست‌ساز واندا در گام‌ها و تعداد نت‌های مختلف؛ جزئیات هر ساز و راهنمای سفارش را ببینید.',
+  title: 'خرید هندپن دست‌ساز | محصولات وندا',
+  description: 'مشاهده و مقایسه هندپن‌های دست‌ساز وندا در گام‌ها و تعداد نت‌های مختلف؛ جزئیات هر ساز و راهنمای سفارش را ببینید.',
   alternates: { canonical: '/order' },
   openGraph: {
-    title: 'خرید هندپن دست‌ساز از واندا',
-    description: 'محصولات هندپن دست‌ساز واندا را ببینید و برای سفارش هر ساز اقدام کنید.',
+    title: 'خرید هندپن دست‌ساز از وندا',
+    description: 'محصولات هندپن دست‌ساز وندا را ببینید و برای سفارش هر ساز اقدام کنید.',
     url: '/order',
   },
 };
 
 export default function Order() {
   return (
-    <div className="min-h-screen relative">
+    <div className="min-h-screen relative bg-[#080808]">
       {/* Simple Home Link */}
       <div className="absolute top-4 right-4 sm:right-8 md:right-25 z-50">
         <Link
@@ -31,21 +31,15 @@ export default function Order() {
         </Link>
       </div>
 
-      {/* Background layer */}
-      <div
-        className="absolute inset-0 bg-gradient-to-t from-black-900 via-gray-900 to-black-950"
-        style={{ filter: 'blur(20px)' }}
-      ></div>
-
       {/* Content layer */}
       <div className="relative z-10">
         <div className="container mx-auto px-4 pt-20 sm:pt-24 pb-8 sm:pb-12">
           <header className="mb-8 text-center" dir="rtl">
             <h1 className="mb-3 text-3xl sm:text-4xl font-bold text-yellow-200">
-              خرید هندپن دست‌ساز واندا
+              خرید هندپن دست‌ساز وندا
             </h1>
             <p className="mx-auto max-w-3xl text-sm sm:text-base text-gray-300">
-              مدل‌ها و گام‌های مختلف هندپن‌های واندا را ببینید و برای سفارش هر ساز جزئیات آن را بررسی کنید.
+              مدل‌ها و گام‌های مختلف هندپن‌های وندا را ببینید و برای سفارش هر ساز جزئیات آن را بررسی کنید.
             </p>
           </header>
 

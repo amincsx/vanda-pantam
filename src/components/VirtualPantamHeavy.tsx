@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 
 interface VirtualPantamProps {
@@ -100,101 +100,152 @@ export default function VirtualPantam({ productId }: VirtualPantamProps) {
     const [keyboardEnabled, setKeyboardEnabled] = useState(false);
     const [isPlayingSequence, setIsPlayingSequence] = useState(false);
     const [showInfo, setShowInfo] = useState(false);
-    const [isLoading, setIsLoading] = useState(true);
+    const [isPreloadingAudio, setIsPreloadingAudio] = useState(true);
     const [audioError, setAudioError] = useState(false);
     const svgRef = useRef<SVGSVGElement>(null);
     const audioContextRef = useRef<AudioContext | null>(null);
     const audioBuffersRef = useRef<{ [key: string]: AudioBuffer }>({});
+    const audioLoadsRef = useRef<{ [key: string]: Promise<AudioBuffer> }>({});
     const config = noteConfigs[productId];
 
     useEffect(() => {
+        return () => {
+            const context = audioContextRef.current;
+            audioContextRef.current = null;
+            audioBuffersRef.current = {};
+            audioLoadsRef.current = {};
+            if (context && context.state !== 'closed') {
+                void context.close().catch(error => {
+                    console.error('Unable to close virtual handpan audio context.', error);
+                });
+            }
+        };
+    }, []);
+
+    const loadNoteBuffer = useCallback(async (noteId: string, context: AudioContext) => {
+        const noteConfig = noteConfigs[productId];
+        const fileName = noteConfig?.notes[noteId];
+        if (!noteConfig || !fileName) {
+            throw new Error(`No audio file configured for note: ${noteId}`);
+        }
+
+        const url = `${noteConfig.audioPath}/${encodeURIComponent(fileName)}.mp3`;
+        const cachedBuffer = audioBuffersRef.current[url];
+        if (cachedBuffer) return cachedBuffer;
+
+        const pendingLoad = audioLoadsRef.current[url];
+        if (pendingLoad) return pendingLoad;
+
+        const load = (async () => {
+            const response = await fetch(
+                `/api/virtual-pantam-audio?note=${encodeURIComponent(fileName)}`,
+            );
+            if (!response.ok) {
+                throw new Error(`Failed to load note audio: ${response.status}`);
+            }
+
+            const payload: unknown = await response.json();
+            if (
+                typeof payload !== 'object' ||
+                payload === null ||
+                !('audio' in payload) ||
+                typeof payload.audio !== 'string'
+            ) {
+                throw new Error('Invalid note audio response');
+            }
+
+            const binary = atob(payload.audio);
+            const bytes = new Uint8Array(binary.length);
+            for (let index = 0; index < binary.length; index += 1) {
+                bytes[index] = binary.charCodeAt(index);
+            }
+
+            const buffer = await context.decodeAudioData(bytes.buffer);
+            audioBuffersRef.current[url] = buffer;
+            return buffer;
+        })();
+
+        audioLoadsRef.current[url] = load;
+        try {
+            return await load;
+        } finally {
+            if (audioLoadsRef.current[url] === load) {
+                delete audioLoadsRef.current[url];
+            }
+        }
+    }, [productId]);
+
+    useEffect(() => {
         if (!config) {
-            setIsLoading(false);
+            setIsPreloadingAudio(false);
             return;
         }
 
         let cancelled = false;
-        const context = new AudioContext();
-        audioContextRef.current = context;
-        audioBuffersRef.current = {};
-        setIsLoading(true);
+        setIsPreloadingAudio(true);
         setAudioError(false);
 
-        const loadBuffers = async () => {
-            try {
-                const entries = await Promise.all(
-                    Object.entries(config.notes).map(async ([noteId, fileName]) => {
-                        const response = await fetch(`${config.audioPath}/${encodeURIComponent(fileName)}.mp3`);
-                        if (!response.ok) {
-                            throw new Error(`Failed to load note audio: ${response.status} ${response.url}`);
-                        }
-                        const buffer = await context.decodeAudioData(await response.arrayBuffer());
-                        return [noteId, buffer] as const;
-                    })
-                );
-
-                if (!cancelled) {
-                    audioBuffersRef.current = Object.fromEntries(entries);
-                    setIsLoading(false);
-                }
-            } catch (error) {
-                console.error('Unable to prepare virtual handpan audio.', error);
-                if (!cancelled) {
-                    setAudioError(true);
-                    setIsLoading(false);
-                }
-            }
-        };
-
-        void loadBuffers();
-
-        return () => {
-            cancelled = true;
-            audioBuffersRef.current = {};
-            audioContextRef.current = null;
-            void context.close().catch(error => {
-                console.error('Unable to close virtual handpan audio context.', error);
-            });
-        };
-    }, [config]);
-
-    const playNote = (noteId: string) => {
-        setActiveNote(noteId);
-        setTimeout(() => setActiveNote(null), 150);
-
-        const context = audioContextRef.current;
-        const buffer = audioBuffersRef.current[noteId];
-        if (!context || !buffer) {
-            console.error(`Virtual handpan audio is not ready for note: ${noteId}`);
+        let context: AudioContext;
+        try {
+            context = audioContextRef.current ?? new AudioContext();
+            audioContextRef.current = context;
+        } catch (error) {
+            console.error('Unable to initialize virtual handpan audio.', error);
+            setIsPreloadingAudio(false);
+            setAudioError(true);
             return;
         }
 
-        if (context.state === 'suspended') {
-            void context.resume().catch(error => {
-                console.error('Unable to resume virtual handpan audio.', error);
+        const preloadAudio = async () => {
+            const results = await Promise.allSettled(
+                Object.keys(config.notes).map(noteId => loadNoteBuffer(noteId, context)),
+            );
+            if (cancelled) return;
+
+            const failures = results.filter(result => result.status === 'rejected');
+            failures.forEach(result => {
+                if (result.status === 'rejected') {
+                    console.error('Unable to preload a virtual handpan note.', result.reason);
+                }
             });
-        }
+            setAudioError(failures.length > 0);
+            setIsPreloadingAudio(false);
+        };
 
-        const source = context.createBufferSource();
-        const gain = context.createGain();
-        source.buffer = buffer;
-        gain.gain.value = 0.8;
-        source.connect(gain);
-        gain.connect(context.destination);
-        source.start();
-    };
+        void preloadAudio();
+        return () => {
+            cancelled = true;
+        };
+    }, [config, loadNoteBuffer]);
 
-    // Handle audio context activation (required by browsers)
-    const activateAudioContext = async () => {
-        if (audioContextRef.current && audioContextRef.current.state === 'suspended') {
-            try {
-                await audioContextRef.current.resume();
-                console.log('🎵 Audio Context activated');
-            } catch (error) {
-                console.error('Failed to activate audio context:', error);
+    const playNote = useCallback(async (noteId: string) => {
+        setAudioError(false);
+        try {
+            const context = audioContextRef.current ?? new AudioContext();
+            audioContextRef.current = context;
+
+            if (context.state === 'suspended') {
+                await context.resume();
             }
+
+            const buffer = await loadNoteBuffer(noteId, context);
+            const source = context.createBufferSource();
+            const gain = context.createGain();
+            source.buffer = buffer;
+            gain.gain.value = 0.8;
+            source.connect(gain);
+            gain.connect(context.destination);
+            source.start();
+
+            setActiveNote(noteId);
+            setTimeout(() => {
+                setActiveNote(active => active === noteId ? null : active);
+            }, 150);
+        } catch (error) {
+            console.error(`Unable to play virtual handpan note ${noteId}.`, error);
+            setAudioError(true);
         }
-    };
+    }, [loadNoteBuffer]);
 
     const handleNoteHover = (event: React.MouseEvent<SVGElement>) => {
         const target = event.target as SVGElement;
@@ -266,7 +317,7 @@ export default function VirtualPantam({ productId }: VirtualPantamProps) {
         setIsPlayingSequence(true);
 
         for (const note of noteButtons) {
-            playNote(note.id);
+            await playNote(note.id);
             await new Promise(resolve => setTimeout(resolve, 500)); // 500ms delay between notes
         }
 
@@ -330,23 +381,23 @@ export default function VirtualPantam({ productId }: VirtualPantamProps) {
 
         window.addEventListener('keydown', handleKeyPress);
         return () => window.removeEventListener('keydown', handleKeyPress);
-    }, [keyboardEnabled, config, productId]);
+    }, [keyboardEnabled, productId, playNote]);
 
-    if (isLoading) {
+    if (!config) {
         return (
-            <div className="bg-white/5 backdrop-blur-md border border-yellow-500/20 rounded-xl p-8 relative">
-                <div className="flex flex-col items-center justify-center min-h-[400px] space-y-4">
-                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-yellow-500"></div>
-                    <div className="text-white text-lg" dir="rtl">آماده‌سازی سیستم صوتی...</div>
-                </div>
+            <div className="bg-white/5 backdrop-blur-md border border-yellow-500/20 rounded-xl p-8 text-center text-white" dir="rtl">
+                هندپن انتخاب‌شده پشتیبانی نمی‌شود.
             </div>
         );
     }
 
-    if (!config || audioError) {
+    if (isPreloadingAudio) {
         return (
-            <div className="bg-white/5 backdrop-blur-md border border-yellow-500/20 rounded-xl p-8 text-center text-white" dir="rtl">
-                صدای پنتام مجازی بارگذاری نشد. لطفاً صفحه را دوباره بارگذاری کنید.
+            <div className="bg-white/5 backdrop-blur-md border border-yellow-500/20 rounded-xl p-8 relative">
+                <div className="flex flex-col items-center justify-center min-h-[400px] space-y-4">
+                    <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-yellow-500"></div>
+                    <div className="text-white text-lg" dir="rtl">آماده‌سازی صداها برای پخش سریع...</div>
+                </div>
             </div>
         );
     }
@@ -354,8 +405,12 @@ export default function VirtualPantam({ productId }: VirtualPantamProps) {
     return (
         <div
             className="bg-white/5 backdrop-blur-md border border-yellow-500/20 rounded-xl p-8 relative"
-            onClick={activateAudioContext} // Activate audio context on any click
         >
+            {audioError && (
+                <p className="mb-4 text-center text-sm text-red-300" role="alert" dir="rtl">
+                    بارگذاری صدا ناموفق بود. لطفاً دوباره روی نت بزنید.
+                </p>
+            )}
             {/* Info Modal Popup */}
             {showInfo && (
                 <div className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50" onClick={() => setShowInfo(false)}>

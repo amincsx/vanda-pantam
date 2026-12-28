@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Vazirmatn, Poppins } from "next/font/google";
+import { Vazirmatn } from "next/font/google";
 import "./globals.css";
 
 const vazirmatn = Vazirmatn({
@@ -9,18 +9,11 @@ const vazirmatn = Vazirmatn({
   weight: ["300", "400", "500", "600", "700"],
 });
 
-const poppins = Poppins({
-  variable: "--font-poppins",
-  subsets: ["latin"],
-  display: "swap",
-  weight: ["300", "400", "500", "600", "700"],
-});
-
 export const metadata: Metadata = {
   metadataBase: new URL('https://vanda-pantam.com'),
   title: {
-    default: "واندا هندپن - سازهای دست‌ساز لوکس | گام‌های دی کورد، سی ماژور و سفارشی",
-    template: "%s | واندا هندپن"
+    default: "وندا هندپن - سازهای دست‌ساز لوکس | گام‌های دی کورد، سی ماژور و سفارشی",
+    template: "%s | وندا هندپن"
   },
   description: "سازهای هندپن دست‌ساز با کیفیت عالی، ساخته شده با دقت و عشق. مجموعه ما شامل گام‌های دی کورد، سی ماژور، گلکسی لا مینور و بیشتر است. کوک‌های سفارشی نیز موجود است.",
   keywords: [
@@ -35,7 +28,7 @@ export const metadata: Metadata = {
     "هندپن سفارشی",
     "سازنده هندپن",
     "تانگ درام استیل",
-    "واندا هندپن",
+    "وندا هندپن",
     "خرید هندپن",
     "فروش هندپن",
     "قیمت هندپن"
@@ -52,7 +45,7 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "واندا هندپن - سازهای دست‌ساز لوکس",
+    title: "وندا هندپن - سازهای دست‌ساز لوکس",
     description: "سازهای هندپن دست‌ساز با کیفیت عالی، ساخته شده با دقت و عشق. گام‌های دی کورد، سی ماژور، گلکسی لا مینور و کوک‌های سفارشی.",
     url: "https://vanda-pantam.com",
     siteName: "Vanda Handpan",
@@ -61,7 +54,7 @@ export const metadata: Metadata = {
         url: "/icon.webp",
         width: 1200,
         height: 630,
-        alt: "واندا هندپن - سازهای دست‌ساز لوکس",
+        alt: "وندا هندپن - سازهای دست‌ساز لوکس",
       },
     ],
     locale: "fa_IR",
@@ -69,7 +62,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "واندا هندپن - سازهای دست‌ساز لوکس",
+    title: "وندا هندپن - سازهای دست‌ساز لوکس",
     description: "سازهای هندپن دست‌ساز با کیفیت عالی، ساخته شده با دقت و عشق.",
     images: ["/icon.webp"],
   },
@@ -133,8 +126,8 @@ export default function RootLayout({
         <meta name="msapplication-TileImage" content="/icon.webp" />
       </head>
       <body
-        className={`${vazirmatn.variable} ${poppins.variable} antialiased font-sans font-light`}
-        style={{ fontFamily: 'var(--font-vazirmatn), var(--font-poppins), sans-serif' }}
+        className={`${vazirmatn.variable} antialiased font-sans font-light`}
+        style={{ fontFamily: 'var(--font-vazirmatn), sans-serif' }}
       >
         {children}
 

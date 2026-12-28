@@ -1,26 +1,8 @@
-'use client';
-
-import { useState } from 'react';
 import Link from 'next/link';
-import VirtualPantam from '@/components/VirtualPantam';
-import { products } from '@/data/products';
 
 export default function VirtualPantamPage() {
-  // Currently available virtual pantams: 1 (9-note), 3 (12-note), 4 (14-note)
-  // Product 2 (Echo) and 5 (18-note) temporarily disabled
-  const virtualPantamProducts = [1, 3, 4];
-  const [selectedProductId, setSelectedProductId] = useState(4); // Default to product 4
-
-  const availableProducts = products.filter(p => virtualPantamProducts.includes(p.id));
-
   return (
-    <div className="min-h-screen relative">
-      {/* Background layer */}
-      <div
-        className="absolute inset-0 bg-gradient-to-t from-black-900 via-gray-900 to-black-950"
-        style={{ filter: 'blur(20px)' }}
-      ></div>
-
+    <div className="min-h-screen relative bg-[#080808]">
       {/* Content layer */}
       <div className="relative z-10">
         {/* Header */}
@@ -43,29 +25,15 @@ export default function VirtualPantamPage() {
             <div className="hidden sm:block sm:w-32"></div> {/* Spacer for centering on desktop */}
           </div>
 
-          {/* Product Selector */}
-          <div className="mb-6 sm:mb-8">
-            <h2 className="text-white text-base sm:text-lg font-semibold mb-3 sm:mb-4 text-center">یک هندپن انتخاب کنید</h2>
-            <div className="flex flex-wrap justify-center gap-2 sm:gap-3 md:gap-4">
-              {availableProducts.map((product) => (
-                <button
-                  key={product.id}
-                  onClick={() => setSelectedProductId(product.id)}
-                  className={`px-3 py-2 sm:px-4 sm:py-2.5 md:px-6 md:py-3 rounded-lg text-sm sm:text-base font-medium transition-all duration-300 backdrop-blur-md touch-target ${selectedProductId === product.id
-                    ? 'bg-yellow-500 text-black border-2 border-yellow-400 shadow-lg shadow-yellow-500/30'
-                    : 'bg-white/10 text-white border-2 border-white/20 hover:bg-white/20 hover:border-white/40'
-                    }`}
-                >
-                  <span className="hidden sm:inline">{product.name}</span>
-                  <span className="sm:hidden">{product.name.replace('Handpan ', '')}</span>
-                </button>
-              ))}
+          <div className="mb-8 max-w-2xl mx-auto">
+            <div className="bg-white/5 backdrop-blur-md border border-yellow-500/20 rounded-xl p-6 text-center">
+              <p className="text-gray-300">
+                پنتام مجازی برای محصولات فعلی در حال آماده‌سازی است.
+              </p>
+              <Link href="/order" className="mt-4 inline-block text-yellow-400 hover:text-yellow-300">
+                مشاهده محصولات
+              </Link>
             </div>
-          </div>
-
-          {/* Virtual Pantam Display */}
-          <div className="mb-8">
-            <VirtualPantam productId={selectedProductId} />
           </div>
 
           {/* Instructions */}

@@ -62,7 +62,6 @@ export default function Navigation() {
               <Link href="/order" className="w-full text-center py-3 px-4 text-base text-yellow-300 hover:text-white bg-black/30 hover:bg-yellow-300/10 backdrop-blur-sm rounded-lg border border-yellow-300/20 hover:border-yellow-300/40 transition-all duration-300 transform hover:scale-105 font-light touch-target" style={{ fontFamily: "var(--font-vazirmatn), sans-serif" }} onClick={() => setIsMenuOpen(false)}>سفارش</Link>
               <Link href="/gallery" className="w-full text-center py-3 px-4 text-base text-yellow-300 hover:text-white bg-black/30 hover:bg-yellow-300/10 backdrop-blur-sm rounded-lg border border-yellow-300/20 hover:border-yellow-300/40 transition-all duration-300 transform hover:scale-105 font-light touch-target" style={{ fontFamily: "var(--font-vazirmatn), sans-serif" }} onClick={() => setIsMenuOpen(false)}>گالری</Link>
               <Link href="/about" className="w-full text-center py-3 px-4 text-base text-yellow-300 hover:text-white bg-black/30 hover:bg-yellow-300/10 backdrop-blur-sm rounded-lg border border-yellow-300/20 hover:border-yellow-300/40 transition-all duration-300 transform hover:scale-105 font-light touch-target" style={{ fontFamily: "var(--font-vazirmatn), sans-serif" }} onClick={() => setIsMenuOpen(false)}>درباره ما</Link>
-              <Link href="/contact" className="w-full text-center py-3 px-4 text-base text-yellow-300 hover:text-white bg-black/30 hover:bg-yellow-300/10 backdrop-blur-sm rounded-lg border border-yellow-300/20 hover:border-yellow-300/40 transition-all duration-300 transform hover:scale-105 font-light touch-target" style={{ fontFamily: "var(--font-vazirmatn), sans-serif" }} onClick={() => setIsMenuOpen(false)}>تماس</Link>
               <Link href="/virtual-pantam" className="w-full text-center py-3 px-4 text-base text-yellow-300 hover:text-white bg-black/30 hover:bg-yellow-300/10 backdrop-blur-sm rounded-lg border border-yellow-300/20 hover:border-yellow-300/40 transition-all duration-300 transform hover:scale-105 font-light touch-target" style={{ fontFamily: "var(--font-vazirmatn), sans-serif" }} onClick={() => setIsMenuOpen(false)}>هندپن مجازی</Link>
             </div>
           </div>
@@ -101,7 +100,6 @@ export default function Navigation() {
             <Link href="/order" className="text-yellow-300 hover:text-white transition-colors duration-300">سفارش</Link>
             <Link href="/gallery" className="text-yellow-300 hover:text-white transition-colors duration-300">گالری</Link>
             <Link href="/about" className="text-yellow-300 hover:text-white transition-colors duration-300">درباره ما</Link>
-            <Link href="/contact" className="text-yellow-300 hover:text-white transition-colors duration-300">تماس</Link>
             <Link href="/virtual-pantam" className="text-yellow-300 hover:text-white transition-colors duration-300">هندپن مجازی</Link>
           </div>
         </div>

@@ -3,19 +3,19 @@ import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "درباره واندا هندپن | سازنده هندپن دست‌ساز",
-  description: "با داستان واندا هندپن و فرایند ساخت سازهای دست‌ساز ما آشنا شوید؛ از آغاز کارگاه در سال ۲۰۱۷ تا ساخت و کوک هندپن.",
+  title: "درباره وندا هندپن | سازنده هندپن دست‌ساز",
+  description: "با داستان وندا هندپن و فرایند ساخت سازهای دست‌ساز ما آشنا شوید؛ از آغاز کارگاه در سال ۲۰۱۷ تا ساخت و کوک هندپن.",
   alternates: { canonical: "/about" },
   openGraph: {
-    title: "درباره واندا هندپن",
-    description: "داستان و کارگاه واندا هندپن، سازنده سازهای دست‌ساز.",
+    title: "درباره وندا هندپن",
+    description: "داستان و کارگاه وندا هندپن، سازنده سازهای دست‌ساز.",
     url: "/about",
   },
 };
 
 export default function About() {
   return (
-    <div className="min-h-screen bg-black">
+    <div className="min-h-screen bg-[#080808]">
       {/* Simple Home Link */}
       <div className="absolute top-4 right-4 sm:right-8 md:right-25 z-50">
         <Link
@@ -54,13 +54,13 @@ export default function About() {
             <div className="grid md:grid-cols-2 gap-6 sm:gap-8 items-center">
               <div className="bg-gray-900/50 backdrop-blur-sm border border-gray-700 rounded-2xl p-6 sm:p-8">
                 <p className="text-base sm:text-lg text-gray-300 leading-relaxed text-right" dir="rtl">
-                  واندا پنتام سفر خود را در سال ۲۰۱۷ آغاز کرد — جایی که عشق به صدا شکل فلز را تغییر داد.
+                  وندا پنتام سفر خود را در سال ۲۰۱۷ آغاز کرد — جایی که عشق به صدا شکل فلز را تغییر داد.
                 </p>
               </div>
               <div className="relative aspect-[4/3] rounded-2xl overflow-hidden">
                 <Image
                   src="/workshop pics/IMG_3783.PNG"
-                  alt="کارگاه واندا"
+                  alt="کارگاه وندا"
                   fill
                   className="object-cover"
                 />
@@ -113,7 +113,7 @@ export default function About() {
               </div>
               <div className="bg-gray-900/50 backdrop-blur-sm border border-gray-700 rounded-2xl p-6 sm:p-8 order-1 md:order-2">
                 <p className="text-base sm:text-lg text-gray-300 leading-relaxed text-right" dir="rtl">
-                  هر ساز واندا نتیجه ساعت‌ها شنیدن، لمس کردن و دمیدن روح در فلز است.
+                  هر ساز وندا نتیجه ساعت‌ها شنیدن، لمس کردن و دمیدن روح در فلز است.
                 </p>
               </div>
             </div>
@@ -122,7 +122,7 @@ export default function About() {
             <div className="grid md:grid-cols-2 gap-6 sm:gap-8 items-center">
               <div className="bg-gray-900/50 backdrop-blur-sm border border-gray-700 rounded-2xl p-6 sm:p-8">
                 <p className="text-base sm:text-lg text-gray-300 leading-relaxed text-right" dir="rtl">
-                  امروز، واندا با افتخار در کنار بهترین نوازندگان ایران می‌نوازد — صدایی که از درون می‌آید و برای روح می‌نوازد.
+                  امروز، وندا با افتخار در کنار بهترین نوازندگان ایران می‌نوازد — صدایی که از درون می‌آید و برای روح می‌نوازد.
                 </p>
               </div>
               <div className="relative aspect-[4/3] rounded-2xl overflow-hidden">

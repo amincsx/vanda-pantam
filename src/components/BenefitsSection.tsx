@@ -5,7 +5,6 @@ import Image from 'next/image';
 
 export default function BenefitsSection() {
     const [isVisible, setIsVisible] = useState(false);
-    const [activeCard, setActiveCard] = useState<number | null>(null);
     const sectionRef = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -67,7 +66,7 @@ export default function BenefitsSection() {
     return (
         <section
             ref={sectionRef}
-            className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 bg-gradient-to-b from-black via-gray-900 to-black"
+            className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 bg-[#080808]"
         >
             <div className="max-w-7xl mx-auto">
 
@@ -94,11 +93,9 @@ export default function BenefitsSection() {
                     {benefits.map((benefit, index) => (
                         <div
                             key={index}
-                            className={`group relative bg-gray-900/50 backdrop-blur-sm border border-gray-700 rounded-2xl p-4 sm:p-6 hover:border-yellow-400/50 transition-all duration-500 cursor-pointer transform hover:-translate-y-2 hover:shadow-2xl hover:shadow-yellow-400/10 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
+                            className={`group relative overflow-hidden bg-black/40 border border-white/10 rounded-2xl p-4 sm:p-6 hover:border-yellow-400/40 transition-all duration-500 transform hover:-translate-y-1 hover:shadow-xl hover:shadow-yellow-400/5 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
                                 }`}
                             style={{ transitionDelay: `${300 + index * 100}ms` }}
-                            onMouseEnter={() => setActiveCard(index)}
-                            onMouseLeave={() => setActiveCard(null)}
                         >
                             {/* Background Image */}
                             <div className="absolute inset-0 rounded-2xl overflow-hidden opacity-20 group-hover:opacity-30 transition-opacity duration-500">
@@ -124,13 +121,6 @@ export default function BenefitsSection() {
                                     {benefit.description}
                                 </p>
 
-                                {/* Hover Effect */}
-                                <div
-                                    className={`mt-4 text-sm text-yellow-400 transition-all duration-300 ${activeCard === index ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
-                                        }`}
-                                >
-                                    بیشتر بدانید →
-                                </div>
                             </div>
 
                             {/* Shine Effect */}

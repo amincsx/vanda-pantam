@@ -27,7 +27,7 @@ export default function AboutSection() {
     return (
         <section
             ref={sectionRef}
-            className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 bg-gradient-to-b from-black via-gray-900 to-black"
+            className="py-12 sm:py-16 md:py-20 px-4 sm:px-6 bg-[#080808]"
         >
             <div className="max-w-7xl mx-auto">
                 <div className="grid lg:grid-cols-2 gap-8 md:gap-12 items-center">
@@ -63,7 +63,7 @@ export default function AboutSection() {
                             </p>
 
                             <p>
-                                در واندا، ما به این هنر احترام می‌گذاریم و در عین حال مرزهای آنچه ممکن است را
+                                در وندا، ما به این هنر احترام می‌گذاریم و در عین حال مرزهای آنچه ممکن است را
                                 جابجا می‌کنیم. سازهای ما فقط ابزاری برای موسیقی نیستند - آنها همراهانی
                                 برای سفر خودشناسی شما هستند.
                             </p>

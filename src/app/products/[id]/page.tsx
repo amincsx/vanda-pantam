@@ -1,11 +1,10 @@
 'use client';
 
-import { useState, use } from 'react';
+import { useRef, useState, use } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { products } from '@/data/products';
 import { notFound } from 'next/navigation';
-import VirtualPantam from '@/components/VirtualPantam';
 import { formatPriceInFarsi } from '@/lib/utils';
 
 interface ProductDetailPageProps {
@@ -24,19 +23,10 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
   }
 
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
-  const [touchStart, setTouchStart] = useState(0);
-  const [touchEnd, setTouchEnd] = useState(0);
-  const images = [product.images.front, product.images.side, product.images.back, product.images.sideView];
-
-  const productSongMap: Record<number, string> = {
-    1: "/sounds/D kurd 9 note song.mp3",
-    2: "/sounds/D kurd 9 note song.mp3",
-    3: "/sounds/D kurd 12 note song.mp3",
-    4: "/sounds/D kurd 14 note song.mp3",
-    5: "/sounds/D kurd 14 note song.mp3",
-  };
-
-  const songSrc = encodeURI(productSongMap[productId] ?? "/sounds/D kurd 14 note song.mp3");
+  const pointerStart = useRef<{ pointerId: number; x: number } | null>(null);
+  const images = product.gallery?.length
+    ? product.gallery
+    : [product.images.front, product.images.side, product.images.back, product.images.sideView];
 
   // Minimum swipe distance (in px)
   const minSwipeDistance = 50;
@@ -49,37 +39,28 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
     setCurrentImageIndex((prev) => (prev - 1 + images.length) % images.length);
   };
 
-  const handleTouchStart = (e: React.TouchEvent) => {
-    setTouchEnd(0); // reset
-    setTouchStart(e.targetTouches[0].clientX);
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.target instanceof Element && e.target.closest('button')) return;
+    pointerStart.current = { pointerId: e.pointerId, x: e.clientX };
+    e.currentTarget.setPointerCapture(e.pointerId);
   };
 
-  const handleTouchMove = (e: React.TouchEvent) => {
-    setTouchEnd(e.targetTouches[0].clientX);
+  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    const start = pointerStart.current;
+    pointerStart.current = null;
+    if (!start || start.pointerId !== e.pointerId) return;
+
+    const distance = start.x - e.clientX;
+    if (distance > minSwipeDistance) nextImage();
+    else if (distance < -minSwipeDistance) prevImage();
   };
 
-  const handleTouchEnd = () => {
-    if (!touchStart || !touchEnd) return;
-
-    const distance = touchStart - touchEnd;
-    const isLeftSwipe = distance > minSwipeDistance;
-    const isRightSwipe = distance < -minSwipeDistance;
-
-    if (isLeftSwipe) {
-      nextImage();
-    } else if (isRightSwipe) {
-      prevImage();
-    }
+  const handlePointerCancel = () => {
+    pointerStart.current = null;
   };
 
   return (
-    <div className="min-h-screen relative">
-      {/* Background layer */}
-      <div
-        className="absolute inset-0 bg-gradient-to-t from-black-900 via-gray-900 to-black-950"
-        style={{ filter: 'blur(20px)' }}
-      ></div>
-
+    <div className="min-h-screen relative bg-[#080808]">
       {/* Content layer */}
       <div className="relative z-10">
         <div className="container mx-auto px-4 py-12">
@@ -98,15 +79,17 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
             <div className="space-y-4 sm:space-y-6">
               {/* Main Image */}
               <div
-                className="relative h-[400px] sm:h-[500px] md:h-[600px] lg:h-[700px] bg-white/5 backdrop-blur-md border border-white/10 rounded-xl overflow-hidden"
-                onTouchStart={handleTouchStart}
-                onTouchMove={handleTouchMove}
-                onTouchEnd={handleTouchEnd}
+                className="relative h-[400px] sm:h-[500px] md:h-[600px] lg:h-[700px] bg-black border border-white/10 rounded-xl overflow-hidden cursor-grab active:cursor-grabbing"
+                style={{ touchAction: 'pan-y' }}
+                onPointerDown={handlePointerDown}
+                onPointerUp={handlePointerUp}
+                onPointerCancel={handlePointerCancel}
               >
                 <Image
                   src={images[currentImageIndex]}
                   alt={`${product.name}`}
                   fill
+                  draggable={false}
                   className="object-contain transition-all duration-500 ease-in-out"
                   priority
                 />
@@ -137,7 +120,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
                   <button
                     key={index}
                     onClick={() => setCurrentImageIndex(index)}
-                    className={`relative h-16 sm:h-20 md:h-24 rounded-lg sm:rounded-xl overflow-hidden border-2 transition-all duration-300 backdrop-blur-sm touch-target ${currentImageIndex === index
+                    className={`relative h-16 sm:h-20 md:h-24 rounded-lg sm:rounded-xl overflow-hidden border-2 transition-all duration-300 bg-black touch-target ${currentImageIndex === index
                       ? 'border-yellow-500/80 shadow-lg shadow-yellow-500/30'
                       : 'border-white/20 hover:border-white/40'
                       }`}
@@ -161,9 +144,15 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
                   {product.name}
                 </h1>
                 <div className="flex items-center gap-3 sm:gap-4 mb-4">
-                  <span className="text-lg sm:text-xl font-bold text-yellow-400">
-                    {formatPriceInFarsi(product.price)}
-                  </span>
+                  {product.price ? (
+                    <span className="text-lg sm:text-xl font-bold text-yellow-400">
+                      {formatPriceInFarsi(product.price)} تومان
+                    </span>
+                  ) : (
+                    <span className="text-base sm:text-lg font-medium text-gray-400">
+                      قیمت اعلام نشده
+                    </span>
+                  )}
                 </div>
               </div>
 
@@ -191,7 +180,7 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
               {/* Action Buttons */}
               <div className="bg-white/5 backdrop-blur-md border border-white/10 rounded-xl p-4 sm:p-6 space-y-3">
                 <a
-                  href={`https://wa.me/989196075854?text=سلام، من علاقه‌مند به سفارش ${encodeURIComponent(product.name)} هستم - ${encodeURIComponent(formatPriceInFarsi(product.price))}`}
+                  href={`https://wa.me/989196075854?text=سلام، من علاقه‌مند به سفارش ${encodeURIComponent(product.name)} هستم${product.price ? ` - ${encodeURIComponent(`${formatPriceInFarsi(product.price)} تومان`)}` : ""}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={`block w-full py-3 px-4 rounded-lg font-semibold text-sm sm:text-base transition-all duration-200 shadow-lg touch-target text-center ${product.inStock
@@ -205,43 +194,8 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
             </div>
           </div>
 
-          {/* Virtual Pantam - Available for supported products - Full Width Below */}
-          {/* Products: 1 (9-note), 2 (9-note Echo), 3 (12-note), 4 (14-note), 5 (18-note) - Hijaz (6) excluded */}
-          {(productId === 1 || productId === 2 || productId === 3 || productId === 4 || productId === 5) && (
-            <div className="mt-8 sm:mt-12 px-2 sm:px-0">
-              <VirtualPantam productId={productId} />
-
-              {/* Audio player outside the VirtualPantam container */}
-              <div className="mt-6 sm:mt-8 flex flex-col items-center">
-                <h3 className="text-white text-base sm:text-lg font-semibold mb-3 sm:mb-4">یک قطعه با این هندپن</h3>
-                <div className="w-full max-w-2xl bg-transparent">
-                  <audio
-                    controls
-                    controlsList="nodownload noplaybackrate nofullscreen"
-                    onContextMenu={(e) => {
-                      e.preventDefault();
-                      return false;
-                    }}
-                    className="w-full"
-                    style={{
-                      height: '48px',
-                      backgroundColor: 'transparent',
-                      borderRadius: '8px',
-                      filter: 'invert(1)',
-                    }}
-                  >
-                    <source src={songSrc} type="audio/mpeg" />
-                    مرورگر شما از پخش صدا پشتیبانی نمی‌کند.
-                  </audio>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Virtual Pantam Link for other products */}
-          {/* Only show this for products without virtual pantam (currently just Hijaz - product 6) */}
-          {productId !== 1 && productId !== 2 && productId !== 3 && productId !== 4 && productId !== 5 && (
-            <div className="mt-8 sm:mt-12 max-w-md mx-auto px-2 sm:px-0">
+          {/* Virtual Pantam Link */}
+          <div className="mt-8 sm:mt-12 max-w-md mx-auto px-2 sm:px-0">
               <div className="bg-white/5 backdrop-blur-md border border-yellow-500/20 rounded-xl p-4">
                 <h3 className="text-base font-semibold text-white mb-2">
                   امتحان پنتام مجازی
@@ -257,7 +211,6 @@ export default function ProductDetailPage({ params }: ProductDetailPageProps) {
                 </Link>
               </div>
             </div>
-          )}
         </div>
       </div>
     </div>

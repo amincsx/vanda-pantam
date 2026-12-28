@@ -71,7 +71,7 @@ export default function CraftsmanshipSection() {
     return (
         <section
             ref={sectionRef}
-            className="py-8 sm:py-12 md:py-16 lg:py-20 px-3 sm:px-4 md:px-6 bg-gradient-to-b from-gray-900 via-black to-gray-900"
+            className="py-8 sm:py-12 md:py-16 lg:py-20 px-3 sm:px-4 md:px-6 bg-black"
         >
             <div className="max-w-7xl mx-auto">
 
@@ -88,7 +88,7 @@ export default function CraftsmanshipSection() {
                         className={`text-sm sm:text-base md:text-lg lg:text-xl text-gray-300 max-w-3xl mx-auto px-2 sm:px-0 transition-all duration-1000 delay-200 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'
                             }`}
                     >
-                        هر هندپن واندا گواهی بر سنت‌های چند قرنی فلزکاری است که با دقت مدرن و تعهد تزلزل‌ناپذیر به کمال صوتی ترکیب شده است.
+                        هر هندپن وندا گواهی بر سنت‌های چند قرنی فلزکاری است که با دقت مدرن و تعهد تزلزل‌ناپذیر به کمال صوتی ترکیب شده است.
                     </p>
                 </div>
 
@@ -171,7 +171,7 @@ export default function CraftsmanshipSection() {
                                 تضمین کیفیت
                             </h4>
                             <p className="text-sm sm:text-base text-gray-300">
-                                هر هندپن واندا تحت آزمایش‌های دقیق قرار می‌گیرد و با ضمانت مادام‌العمر
+                                هر هندپن وندا تحت آزمایش‌های دقیق قرار می‌گیرد و با ضمانت مادام‌العمر
                                 استادکاری ما همراه است. ما پشت هر سازی که می‌سازیم ایستاده‌ایم.
                             </p>
                         </div>

@@ -6,7 +6,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const staticRoutes = [
         '',
         '/about',
-        '/contact',
         '/gallery',
         '/order',
         '/virtual-pantam',
